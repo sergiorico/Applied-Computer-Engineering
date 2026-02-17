@@ -1,4 +1,6 @@
-package entity;
+package entity.unit;
+
+import java.awt.Image;
 
 public interface BaseUnit {
 
@@ -23,4 +25,6 @@ public interface BaseUnit {
     default boolean isAlive() {
         return getHealth() >= 0;
     }
+
+    Image getImage();
 }
