@@ -1,97 +1,77 @@
 package view;
 
-import entity.base.BaseBase;
+import controller.GameController;
 import entity.unit.BaseUnit;
+import entity.base.BaseBase;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class Map extends JPanel {
 
     private final List<BaseUnit> units;
     private final List<BaseBase> bases;
+    private final GameController normalController;
+
+    private static final int GROUND_HEIGHT = 50;
 
     public Map(List<BaseUnit> units, List<BaseBase> bases) {
         this.units = units;
         this.bases = bases;
-        setPreferredSize(new Dimension(800, 600)); // Set the preferred size of the panel
+        this.normalController = new GameController();
+        setBackground(Color.CYAN);
+    }
+
+    public void updateUnits() {
+        int panelHeight = getHeight();
+        for (BaseUnit unit : units) {
+            unit.setY(panelHeight - unit.getHeight() - GROUND_HEIGHT);
+        }
+        normalController.moveUnits(units, getWidth());
+        repaint();
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        int xLeft = 10; // Initial x position for the left side
-        int xRight = getWidth() - 210; // Initial x position for the right side (200 width + 10 spacing)
-        int y = 10; // Initial y position
-        int spacing = 10; // Space between images
+        int panelWidth  = getWidth();
+        int panelHeight = getHeight();
 
-        // Group units and bases by their stages
-        List<String> stages = List.of("stoneAge", "medieval", "future");
-        for (String stage : stages) {
-            // Draw the stage label
-            g.drawString(stage + ":", xLeft, y);
-            g.drawString(stage + ":", xRight, y);
-            y += 20; // Move down for the images
+        g.setColor(Color.GREEN);
+        g.fillRect(0, panelHeight - GROUND_HEIGHT, panelWidth, GROUND_HEIGHT);
 
-            // Filter bases by the current stage
-            List<BaseBase> stageBases = bases.stream()
-                    .filter(base -> base.getStage().equals(stage))
-                    .collect(Collectors.toList());
+        int baseWidth  = 200;
+        int baseHeight = 200;
+        int baseY = panelHeight - baseHeight - GROUND_HEIGHT;
 
-            // Draw each base's image on both sides
-            for (BaseBase base : stageBases) {
-                Image img = base.getImage();
-                if (img != null) {
-                    int width = 200;
-                    int height = 200;
-
-                    // Draw on the left side (normal orientation)
-                    g.drawImage(img, xLeft, y, width, height, this);
-
-                    // Draw on the right side (flipped orientation for enemy)
-                    g.drawImage(img, xRight + width, y, -width, height, this);
-                }
+        for (int i = 0; i < bases.size(); i++) {
+            Image img = bases.get(i).getImage();
+            if (img == null) continue;
+            if (i == 0) {
+                // player base
+                g.drawImage(img, 10, baseY, baseWidth, baseHeight, this);
+            } else {
+                // enemy base
+                g.drawImage(img, panelWidth - 10, baseY, -baseWidth, baseHeight, this);
             }
+        }
 
-            y += 220; // Move down for units
+        for (BaseUnit unit : units) {
+            Image img = unit.getImage();
+            if (img == null) continue;
 
-            // Filter units by the current stage
-            List<BaseUnit> stageUnits = units.stream()
-                    .filter(unit -> unit.getStage().equals(stage))
-                    .collect(Collectors.toList());
+            int x = unit.getX();
+            int y = unit.getY();
+            int w = unit.getWidth();
+            int h = unit.getHeight();
 
-            // Draw each unit's image on both sides
-            for (BaseUnit unit : stageUnits) {
-                Image img = unit.getImage();
-                if (img != null) {
-                    int width = 20;
-                    int height = 40;
-
-                    // Check if the unit is a SuperDude
-                    if (unit instanceof entity.unit.stoneAge.SuperDude ||
-                            unit instanceof entity.unit.medieval.SuperDude ||
-                            unit instanceof entity.unit.future.SuperDude) {
-                        height = 80; // SuperDude is taller
-                    }
-
-                    // Draw on the left side (normal orientation)
-                    g.drawImage(img, xLeft, y, width, height, this);
-
-                    // Draw on the right side (flipped orientation for enemy)
-                    g.drawImage(img, xRight + width, y, -width, height, this);
-
-                    xLeft += width + spacing; // Move to the right for the next image on the left
-                    xRight -= (width + spacing); // Move to the left for the next image on the right
-                }
+            if (unit.isEnemy()) {
+                g.drawImage(img, x + w, y, -w, h, this);
+            } else {
+                g.drawImage(img, x, y, w, h, this);
             }
-
-            // Reset x positions and move down for the next stage
-            xLeft = 10;
-            xRight = getWidth() - 210;
-            y += 90; // Adjust for the tallest unit (SuperDude)
         }
     }
 }

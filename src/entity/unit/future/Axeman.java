@@ -9,6 +9,8 @@ public class Axeman implements BaseUnit {
     String unitStage;
     int health;
     boolean isEnemy;
+    int x;
+    int y;
 
     public Axeman(boolean isEnemy) {
         unitStage = "future";
@@ -72,5 +74,35 @@ public class Axeman implements BaseUnit {
     public Image getImage() {
         String imagePath = "/images/futureAxe.png";
         return Toolkit.getDefaultToolkit().getImage(getClass().getResource(imagePath));
+    }
+
+    @Override
+    public int getWidth() {
+        return 20;
+    }
+
+    @Override
+    public int getHeight() {
+        return 40;
+    }
+
+    @Override
+    public int setX(int x) {
+        return this.x = x;
+    }
+
+    @Override
+    public int setY(int y) {
+        return this.y = y;
+    }
+
+    @Override
+    public int getX() {
+        return x;
+    }
+
+    @Override
+    public int getY() {
+        return y;
     }
 }

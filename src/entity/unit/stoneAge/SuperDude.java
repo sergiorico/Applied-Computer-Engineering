@@ -9,6 +9,8 @@ public class SuperDude implements BaseUnit {
     String unitStage;
     int health;
     boolean isEnemy;
+    int x;
+    int y;
 
     public SuperDude(boolean isEnemy) {
         unitStage = "stoneAge";
@@ -71,5 +73,35 @@ public class SuperDude implements BaseUnit {
     public Image getImage() {
         String imagePath = "/images/stoneDude.png";
         return Toolkit.getDefaultToolkit().getImage(getClass().getResource(imagePath));
+    }
+
+    @Override
+    public int getWidth() {
+        return 20;
+    }
+
+    @Override
+    public int getHeight() {
+        return 80;
+    }
+
+    @Override
+    public int setX(int x) {
+        return this.x = x;
+    }
+
+    @Override
+    public int setY(int y) {
+        return this.y = y;
+    }
+
+    @Override
+    public int getX() {
+        return x;
+    }
+
+    @Override
+    public int getY() {
+        return y;
     }
 }

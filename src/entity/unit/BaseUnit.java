@@ -27,4 +27,13 @@ public interface BaseUnit {
     }
 
     Image getImage();
+
+    int getWidth();
+    int getHeight();
+
+    int setX(int x);
+    int setY(int y);
+
+    int getX();
+    int getY();
 }
